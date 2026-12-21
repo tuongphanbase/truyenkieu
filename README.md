@@ -13,8 +13,9 @@ and close readings of key passages.
   line number to jump straight to it.
 - **Reading notes** beside the verses. Lines with notes have a dot; click one
   to highlight its notes. Links inside notes jump to related lines.
-- **Line-by-line explanations** for lines 1–134 (the opening, the spring outing and Đạm Tiên's
-  grave): what each pair says, a plain paraphrase, who is speaking, word and grammar notes, allusions
+- **Line-by-line explanations** for lines 1–244 (the opening, the spring outing, Đạm Tiên's grave,
+  Kim Trọng's first meeting with Kiều and her dream) and for three well-known passages: "Trao duyên"
+  (723–756), "Kiều ở lầu Ngưng Bích" (1033–1054) and "Chí khí anh hùng" (2213–2230). Each gives what the pair says, a plain paraphrase, who is speaking, word and grammar notes, allusions
   and a glossary with Hán characters (`js/meanings/`). Each note carries the verses it explains, and
   the reader checks them against the loaded text: a note moves to its pair if an edition numbers the
   lines a little differently, and is hidden rather than shown beside the wrong verses. Pages without
@@ -97,7 +98,7 @@ kept for reference only, since they depend on the lost files.
 Add a file `js/meanings/NN-FIRST-LAST.js` in the format of `02-0039-0134.js` (one entry per pair,
 keyed by its first line, with `text`, `pair`, `plain`, `context`, `grammar`, optional `allusion` and
 `subtext`, and `words`), load it in `index.html` after the earlier ones, add it to `SHELL` in `sw.js`,
-bump `VERSION`, and copy `tests/meanings-thanh-minh.test.js` for its range.
+bump `VERSION`, and add its range to `tests/meanings-later.test.js` (or copy `tests/meanings-thanh-minh.test.js`).
 
 ## Tests
 

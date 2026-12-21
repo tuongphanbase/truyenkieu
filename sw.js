@@ -11,7 +11,7 @@
 // this worker only ever creates or deletes caches whose names start with PREFIX.
 'use strict';
 
-const VERSION = '2026-12-21.1';
+const VERSION = '2026-12-21.2';
 const PREFIX = 'truyenkieu-';
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${PREFIX}runtime-${VERSION}`;
@@ -29,6 +29,10 @@ const SHELL = [
   'js/reader-insights.js?v=20260827-33',
   'js/meanings/01-0001-0038.js?v=20261009-1',
   'js/meanings/02-0039-0134.js?v=20261221-1',
+  'js/meanings/03-0135-0244.js?v=20261221-1',
+  'js/meanings/04-0727-0756.js?v=20261221-1',
+  'js/meanings/05-1033-1054.js?v=20261221-1',
+  'js/meanings/06-2213-2230.js?v=20261221-1',
   'js/text-source.js?v=20261221-1',
   'js/reader.js?v=20261221-1',
   'js/cultural-layers.js?v=20261030-1',
