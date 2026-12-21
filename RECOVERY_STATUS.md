@@ -7,7 +7,8 @@ is used first if one is added). The surviving reading notes - psychology
 timeline, narrative voice, cross-references, cultural background - are shown
 beside the verses.
 
-Still lost: the per-line meanings (`js/meanings/*`), the Hán-Việt notes
+Still lost: most of the per-line meanings (`js/meanings/*`; lines 1–134 have been rewritten, see
+`js/meanings/01-0001-0038.js` and `02-0039-0134.js`), the Hán-Việt notes
 (`js/han-viet*.js`) and the vocabulary audits (`js/vocab-*`), listed in
 `MISSING_EXACT_FILES.md`. They were written over many sessions and no copy
 survived.

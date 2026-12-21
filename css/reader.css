@@ -91,3 +91,4 @@
   .say{opacity:.7}
   .site-footer{width:calc(100% - 24px)}
 }
+.no-notes .verse-jump{white-space:nowrap}

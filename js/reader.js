@@ -9,7 +9,7 @@ const LS_PAGE = 'kieu_last_page';
 const LS_MARKS = 'kieu_bookmarks';
 // The light/dark theme is handled by js/site.js (shared with the Chinh Phụ Ngâm reader).
 
-const state = { lines: [], page: 0, source: null, selected: null, speaking: false };
+const state = { lines: [], page: 0, source: null, selected: null, speaking: false, notes: null, annotated: [] };
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +33,9 @@ const CONNECTION_LABELS = { echo: 'Vọng lại', foreshadow: 'Báo trước', c
 
 function readerInsightPieces(line) {
   const pieces = [];
-  const insight = window.readerInsightForLine ? window.readerInsightForLine(line.n) : null;
+  // Line notes as checked against the loaded text (see KieuText.alignNotes); before that, by number.
+  const insight = state.notes ? state.notes.byLine[line.n] || null
+    : window.readerInsightForLine ? window.readerInsightForLine(line.n) : null;
   if (insight) {
     const rows = [['Ý cặp câu', insight.pair], ['Nói nôm na', insight.plain], ['Hoàn cảnh', insight.context],
       ['Chữ nghĩa', insight.grammar], ['Điển cố', insight.allusion], ['Ẩn ý', insight.subtext]];
@@ -126,12 +128,37 @@ function renderPage(opts) {
   notes.innerHTML = notesList.length
     ? notesList.map(({ n, pieces }) => `<section class="line-notes${state.selected === n ? ' selected' : ''}" id="ghi-chu-${n}" data-line="${n}">
         <h3>${verseJump(n, `Câu ${n}`)} <span>${escapeHtml(state.lines[n - 1])}</span></h3>${pieces.join('')}</section>`).join('')
-    : `<p class="no-notes">Trang này chưa có chú giải. Các ghi chú hiện có tập trung ở những đoạn quan trọng; dùng mục “Diễn biến tâm lý” phía trên để nhảy tới đoạn có chú giải.</p>`;
+    : noNotesMessage(from + 1, from + slice.length);
 
   if (opts.scroll !== false) {
     const target = state.selected ? $(`cau-${state.selected}`) : null;
     (target || $('readerTop')).scrollIntoView({ behavior: 'smooth', block: target ? 'center' : 'start' });
   }
+}
+
+// Shown when a page has no notes: where the nearest notes are, before and after this page.
+function noNotesMessage(first, last) {
+  const before = state.annotated.filter(n => n < first).pop();
+  const after = state.annotated.find(n => n > last);
+  const links = [before ? verseJump(before, `← câu ${before}`) : '', after ? verseJump(after, `câu ${after} →`) : ''].filter(Boolean).join(' · ');
+  return `<p class="no-notes">Trang này chưa có chú giải theo từng câu; phần “Diễn biến tâm lý” phía trên vẫn cho biết Kiều đang ở chặng nào.${links ? `<br>Chú giải gần nhất: ${links}` : ''}</p>`;
+}
+
+// After the text loads: place the line notes against it, and list the lines that have any notes.
+function prepareNotes() {
+  state.notes = window.KieuText.alignNotes(window.KIEU_READER_INSIGHTS || {}, state.lines);
+  state.annotated = [];
+  for (let n = 1; n <= state.lines.length; n++) {
+    if (readerInsightPieces({ n, text: state.lines[n - 1] }).length) state.annotated.push(n);
+  }
+}
+
+function notesSummary() {
+  const pairs = Object.keys(state.notes.byLine).filter(n => state.notes.byLine[n] && state.notes.byLine[n].pair).length;
+  const parts = [`${pairs} cặp câu có giải nghĩa chi tiết`];
+  if (state.notes.moved.length) parts.push(`${state.notes.moved.length} chú giải được dời vài câu cho khớp với bản đang đọc`);
+  if (state.notes.missing.length) parts.push(`${state.notes.missing.length} chú giải được ẩn vì không tìm thấy câu tương ứng trong bản này`);
+  return parts.join(' · ');
 }
 
 function renderBookmarks() {
@@ -299,6 +326,7 @@ function load(refresh) {
     state.lines = data.lines;
     state.source = data;
     populatePageSelect();
+    prepareNotes();
     const m = location.hash.match(/^#cau-(\d+)$/);
     if (m) { state.selected = Number(m[1]); state.page = pageOfLine(state.selected); }
     else state.page = store.get(LS_PAGE, 0);
@@ -306,7 +334,7 @@ function load(refresh) {
     $('reader').hidden = false;
     const src = data.source === 'local' ? 'bản lưu trong repo (data/truyen-kieu.txt)'
       : `<a href="${escapeHtml(data.sourceUrl || 'https://vi.wikisource.org')}" target="_blank" rel="noopener">Wikisource${data.sourceTitle ? ' · ' + escapeHtml(data.sourceTitle) : ''} ↗</a>`;
-    $('sourceNote').innerHTML = `${state.lines.length} câu · Nguồn văn bản: ${src}` +
+    $('sourceNote').innerHTML = `${state.lines.length} câu · Nguồn văn bản: ${src}<br>${escapeHtml(notesSummary())}` +
       (data.warnings && data.warnings.length ? `<br><span class="warn">${escapeHtml(data.warnings.join(' '))}</span>` : '');
     renderPage({ scroll: !!m });
     renderBookmarks();
