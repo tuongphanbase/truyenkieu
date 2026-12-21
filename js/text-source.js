@@ -77,6 +77,47 @@
     return out;
   }
 
+  // Notes are keyed by line number, but editions differ in a word here and there and, now and then, in
+  // the line count. Notes that carry their own `text` are checked against the loaded lines: a note stays
+  // where it is if its pair matches, moves to the nearest matching pair within a few lines otherwise,
+  // and is left out if no pair nearby matches (so a note is never shown beside the wrong verses).
+  function similarity(a, b) {
+    var x = normalizeText(a).split(' ').filter(Boolean), y = normalizeText(b).split(' ').filter(Boolean);
+    if (!x.length || !y.length) return 0;
+    var pool = {}, common = 0;
+    y.forEach(function (w) { pool[w] = (pool[w] || 0) + 1; });
+    x.forEach(function (w) { if (pool[w]) { pool[w]--; common++; } });
+    return common / Math.max(x.length, y.length);
+  }
+
+  function pairScore(text, lines, n) {
+    if (n < 1 || n > lines.length) return 0;
+    var first = similarity(text[0], lines[n - 1]);
+    return text.length > 1 && n < lines.length ? (first + similarity(text[1], lines[n])) / 2 : first;
+  }
+
+  function alignNotes(notes, lines, opts) {
+    opts = opts || {};
+    var reach = opts.reach || 12, enough = opts.enough || 0.6;
+    var byLine = {}, moved = [], missing = [];
+    Object.keys(notes || {}).forEach(function (key) {
+      var n = Number(key), note = notes[key];
+      if (!note || !Array.isArray(note.text) || !note.text.length || !lines || !lines.length) { byLine[n] = note; return; }
+      if (pairScore(note.text, lines, n) >= enough) { byLine[n] = note; return; }
+      var best = null;
+      for (var d = 1; d <= reach; d++) {
+        [n - d, n + d].forEach(function (m) {
+          var score = pairScore(note.text, lines, m);
+          if (score >= enough && (!best || score > best.score)) best = { n: m, score: score };
+        });
+        if (best) break;
+      }
+      if (best && !byLine[best.n]) { byLine[best.n] = note; moved.push([n, best.n]); }
+      else missing.push(n);
+    });
+    return { byLine: byLine, moved: moved, missing: missing };
+  }
+
   // ---- Network (browser only) ------------------------------------------------
 
   function apiGet(params, fetchImpl) {
@@ -201,6 +242,7 @@
 
   var api = {
     parseKieuText: parseKieuText, searchLines: searchLines, normalizeText: normalizeText,
+    alignNotes: alignNotes, similarity: similarity,
     loadKieu: loadKieu, EXPECTED_LINES: EXPECTED_LINES, CACHE_KEY: CACHE_KEY
   };
   root.KieuText = api;

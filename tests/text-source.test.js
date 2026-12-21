@@ -97,3 +97,23 @@ K.loadKieu({ fetch: fakeFetch, storage }).then(data => {
   assert.strictEqual(joined.lines.length, 3254);
   console.log('text source validation passed: parser, search, cache, local file, subpages');
 }).catch(e => { console.error(e); process.exit(1); });
+
+// ---- alignNotes: notes are placed against the loaded text, never beside the wrong verses ----
+{
+  const { alignNotes } = require('../js/text-source.js');
+  const lines = ['Một hai ba bốn năm sáu', 'Bảy tám chín mười một hai ba bốn', 'Trăm năm trong cõi người ta', 'Chữ tài chữ mệnh khéo là ghét nhau', 'Câu năm', 'Câu sáu'];
+  const note = { text: ['Trăm năm trong cõi người ta,', 'Chữ tài chữ mệnh khéo là ghét nhau.'], pair: 'x' };
+  const plain = { pair: 'no text, kept by number' };
+  let r = alignNotes({ 3: note, 5: plain }, lines);
+  assert.strictEqual(r.byLine[3], note, 'a matching note stays');
+  assert.strictEqual(r.byLine[5], plain, 'a note without text stays by number');
+  r = alignNotes({ 1: note }, lines);
+  assert.strictEqual(r.byLine[3], note, 'a note two lines off moves to its pair');
+  assert.deepStrictEqual(r.moved, [[1, 3]]);
+  r = alignNotes({ 1: { text: ['Không có câu nào như thế', 'Hoàn toàn khác với văn bản'] } }, lines);
+  assert.strictEqual(r.byLine[1], undefined, 'a note with no matching pair is left out');
+  assert.deepStrictEqual(r.missing, [1]);
+  r = alignNotes({ 3: { text: ['Trăm năm trong cõi người ta', 'Chữ tài chữ phận khéo là ghét nhau'] } }, lines);
+  assert.ok(r.byLine[3], 'one word different (another edition) still matches');
+  console.log('alignNotes: ok');
+}

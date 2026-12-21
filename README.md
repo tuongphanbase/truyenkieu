@@ -13,6 +13,12 @@ and close readings of key passages.
   line number to jump straight to it.
 - **Reading notes** beside the verses. Lines with notes have a dot; click one
   to highlight its notes. Links inside notes jump to related lines.
+- **Line-by-line explanations** for lines 1–134 (the opening, the spring outing and Đạm Tiên's
+  grave): what each pair says, a plain paraphrase, who is speaking, word and grammar notes, allusions
+  and a glossary with Hán characters (`js/meanings/`). Each note carries the verses it explains, and
+  the reader checks them against the loaded text: a note moves to its pair if an edition numbers the
+  lines a little differently, and is hidden rather than shown beside the wrong verses. Pages without
+  notes link to the nearest annotated lines.
 - **Psychology timeline:** which stage of Kiều's journey the page is in, with
   links to the previous and next stage.
 - **Bookmarks** (☆ beside a line) and **resume where you left off**.
@@ -85,6 +91,13 @@ meaning, Hán-Việt and vocabulary files did not; see `MISSING_EXACT_FILES.md`.
 written to replace the lost one; the surviving note files plug into it
 unchanged. `js/explanation-layout.js` and `index.main-last-confirmed.html` are
 kept for reference only, since they depend on the lost files.
+
+## Adding explanations
+
+Add a file `js/meanings/NN-FIRST-LAST.js` in the format of `02-0039-0134.js` (one entry per pair,
+keyed by its first line, with `text`, `pair`, `plain`, `context`, `grammar`, optional `allusion` and
+`subtext`, and `words`), load it in `index.html` after the earlier ones, add it to `SHELL` in `sw.js`,
+bump `VERSION`, and copy `tests/meanings-thanh-minh.test.js` for its range.
 
 ## Tests
 

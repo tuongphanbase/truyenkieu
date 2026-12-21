@@ -11,7 +11,7 @@
 // this worker only ever creates or deletes caches whose names start with PREFIX.
 'use strict';
 
-const VERSION = '2026-10-30.1';
+const VERSION = '2026-12-21.1';
 const PREFIX = 'truyenkieu-';
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${PREFIX}runtime-${VERSION}`;
@@ -21,15 +21,16 @@ const SHELL = [
   './',
   'manifest.webmanifest',
   'css/site.css?v=20261030-1',
-  'css/reader.css?v=20261030-1',
+  'css/reader.css?v=20261221-1',
   'css/narrative-layers.css?v=20261030-1',
   'css/cultural-layers.css?v=20261030-1',
   'js/site.js?v=20261030-1',
   'js/narrative-layers.js?v=20261030-1',
   'js/reader-insights.js?v=20260827-33',
   'js/meanings/01-0001-0038.js?v=20261009-1',
-  'js/text-source.js?v=20261007-1',
-  'js/reader.js?v=20261030-1',
+  'js/meanings/02-0039-0134.js?v=20261221-1',
+  'js/text-source.js?v=20261221-1',
+  'js/reader.js?v=20261221-1',
   'js/cultural-layers.js?v=20261030-1',
   'icons/favicon-32.png',
   'icons/apple-touch-icon.png',
